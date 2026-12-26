@@ -155,8 +155,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
      SEQUENCE:
 
-     i.mp4
-     h1.png
+     i-web.mp4
+     h1.png.webp
      h2.png
      h3.png
      b.mp4
