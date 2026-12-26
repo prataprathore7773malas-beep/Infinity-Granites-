@@ -296,7 +296,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       currentVideo.muted = true;
       currentVideo.playsInline = true;
-      currentVideo.preload = "metadata";
+      currentVideo.preload = "auto";
 
       try {
         currentVideo.currentTime = 0;
@@ -322,7 +322,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       currentVideo.onended = handleVideoEnd;
       currentVideo.onerror = () => scheduleHeroImage();
-      currentVideo.onstalled = () => scheduleHeroImage();
+      currentVideo.onstalled = null;
 
 
       const playPromise =
@@ -342,7 +342,7 @@ document.addEventListener("DOMContentLoaded", () => {
       ) {
 
         playPromise.catch(() => {
-          scheduleHeroImage();
+          if (heroSlides[heroIndex] === currentSlide && !document.hidden) scheduleHeroImage();
         });
 
       }
