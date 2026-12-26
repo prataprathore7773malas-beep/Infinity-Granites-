@@ -443,418 +443,46 @@ document.addEventListener("DOMContentLoaded", () => {
      - NEVER MOVE THE WHOLE PAGE
   ========================================================= */
 
-  const productSliders =
-    $$(".product-slider");
-
+  const productSliders = $$(".product-slider");
   productSliders.forEach((slider) => {
-
-    const track =
-      $(".product-track", slider);
-
-    const cards =
-      $$(".product-card", slider);
-
-    const prev =
-      $(".slider-prev", slider);
-
-    const next =
-      $(".slider-next", slider);
-
-    const progress =
-      $(".slider-progress span", slider);
-
-    if (
-      !track ||
-      !cards.length
-    ) {
-      return;
-    }
-
+    const track = $(".product-track", slider);
+    const cards = $$(".product-card", slider);
+    const prev = $(".slider-prev", slider);
+    const next = $(".slider-next", slider);
+    const progress = $(".slider-progress span", slider);
+    if (!track || !cards.length) return;
     let index = 0;
-
-
-    /* ---------------------------------------------------------
-       VISIBLE CARDS
-    --------------------------------------------------------- */
-
-    function getVisible() {
-
-      if (
-        window.innerWidth <=
-        600
-      ) {
-        return 1;
-      }
-
-      if (
-        window.innerWidth <=
-        900
-      ) {
-        return 2;
-      }
-
-      return 5;
+    const counter = document.createElement("span");
+    counter.className = "collection-slide-counter";
+    counter.setAttribute("aria-live", "polite");
+    const controls = $(".slider-controls", slider);
+    if (controls) controls.append(counter);
+    function render(value) {
+      index = (value + cards.length) % cards.length;
+      track.style.transform = `translate3d(-${index * 100}%,0,0)`;
+      cards.forEach((card, i) => {
+        card.inert = i !== index;
+        card.setAttribute("aria-hidden", String(i !== index));
+      });
+      if (progress) progress.style.width = `${(index + 1) / cards.length * 100}%`;
+      counter.textContent = `${String(index + 1).padStart(2,"0")} / ${String(cards.length).padStart(2,"0")}`;
     }
-
-
-    /* ---------------------------------------------------------
-       GAP
-    --------------------------------------------------------- */
-
-    function getGap() {
-
-      const styles =
-        window.getComputedStyle(
-          track
-        );
-
-      return (
-        parseFloat(
-          styles.columnGap
-        ) ||
-        parseFloat(
-          styles.gap
-        ) ||
-        0
-      );
-    }
-
-
-    /* ---------------------------------------------------------
-       MOVE PRODUCT TRACK
-
-       shouldScroll=true ONLY after
-       manual user interaction.
-    --------------------------------------------------------- */
-
-    function moveTo(
-      newIndex,
-      shouldScroll = false
-    ) {
-
-      const visible =
-        getVisible();
-
-
-      const maxIndex =
-        Math.max(
-          0,
-          cards.length -
-          visible
-        );
-
-
-      index =
-        Math.max(
-          0,
-          Math.min(
-            newIndex,
-            maxIndex
-          )
-        );
-
-
-      /* -------------------------------------------------------
-         MOBILE
-
-         IMPORTANT:
-         Never use card.scrollIntoView()
-         because it moves the WHOLE page.
-      ------------------------------------------------------- */
-
-      if (
-        window.innerWidth <=
-        600
-      ) {
-
-        const card =
-          cards[index];
-
-
-        if (
-          card &&
-          shouldScroll
-        ) {
-
-          const trackRect =
-            track.getBoundingClientRect();
-
-          const cardRect =
-            card.getBoundingClientRect();
-
-
-          const maxScroll =
-            Math.max(
-              0,
-              track.scrollWidth -
-              track.clientWidth
-            );
-
-
-          const targetLeft =
-            track.scrollLeft +
-            (
-              cardRect.left -
-              trackRect.left
-            );
-
-
-          track.scrollTo({
-            left:
-              Math.min(
-                maxScroll,
-                Math.max(
-                  0,
-                  targetLeft
-                )
-              ),
-
-            behavior:
-              reduceMotion
-                ? "auto"
-                : "smooth"
-          });
-        }
-      }
-
-
-      /* -------------------------------------------------------
-         DESKTOP / TABLET
-      ------------------------------------------------------- */
-
-      else {
-
-        const cardWidth =
-          cards[0]
-            .getBoundingClientRect()
-            .width;
-
-
-        const distance =
-          index *
-          (
-            cardWidth +
-            getGap()
-          );
-
-
-        track.style.transform =
-          `translate3d(-${distance}px,0,0)`;
-      }
-
-
-      /* -------------------------------------------------------
-         PROGRESS
-      ------------------------------------------------------- */
-
-      if (progress) {
-
-        const total =
-          Math.max(
-            1,
-            cards.length -
-            visible
-          );
-
-
-        const percent =
-          (
-            (index + 1) /
-            (total + 1)
-          ) * 100;
-
-
-        progress.style.width =
-          `${Math.min(
-            100,
-            percent
-          )}%`;
-      }
-    }
-
-
-    /* ---------------------------------------------------------
-       NEXT
-    --------------------------------------------------------- */
-
-    function nextSlide() {
-
-      const visible =
-        getVisible();
-
-
-      const targetIndex =
-        index >=
-        cards.length -
-        visible
-
-          ? 0
-
-          : index + 1;
-
-
-      moveTo(
-        targetIndex,
-        true
-      );
-    }
-
-
-    /* ---------------------------------------------------------
-       PREVIOUS
-    --------------------------------------------------------- */
-
-    function previousSlide() {
-
-      const visible =
-        getVisible();
-
-
-      const targetIndex =
-        index <= 0
-
-          ? Math.max(
-              0,
-              cards.length -
-              visible
-            )
-
-          : index - 1;
-
-
-      moveTo(
-        targetIndex,
-        true
-      );
-    }
-
-
-    /* ---------------------------------------------------------
-       MANUAL NEXT
-    --------------------------------------------------------- */
-
-    if (next) {
-
-      next.addEventListener(
-        "click",
-        () => {
-          nextSlide();
-        }
-      );
-    }
-
-
-    /* ---------------------------------------------------------
-       MANUAL PREVIOUS
-    --------------------------------------------------------- */
-
-    if (prev) {
-
-      prev.addEventListener(
-        "click",
-        () => {
-          previousSlide();
-        }
-      );
-    }
-
-
-    /* ---------------------------------------------------------
-       INITIAL STATE
-
-       Never scroll page on load.
-    --------------------------------------------------------- */
-
-    moveTo(
-      0,
-      false
-    );
-
-
-    /* =======================================================
-       MOBILE TOUCH SWIPE
-    ======================================================= */
-
-    let startX = 0;
-    let endX = 0;
-
-
-    track.addEventListener(
-      "touchstart",
-      (event) => {
-
-        startX =
-          event.changedTouches[0].clientX;
-
-      },
-      {
-        passive: true
-      }
-    );
-
-
-    track.addEventListener(
-      "touchend",
-      (event) => {
-
-        endX =
-          event.changedTouches[0].clientX;
-
-
-        const distance =
-          endX - startX;
-
-
-        if (
-          Math.abs(distance) <
-          45
-        ) {
-          return;
-        }
-
-
-        if (
-          distance < 0
-        ) {
-
-          nextSlide();
-
-        } else {
-
-          previousSlide();
-
-        }
-
-      },
-      {
-        passive: true
-      }
-    );
-
-
-    /* =======================================================
-       RESIZE
-
-       Never scroll page on resize.
-    ======================================================= */
-
-    window.addEventListener(
-      "resize",
-      () => {
-
-        moveTo(
-          index,
-          false
-        );
-
-      },
-      {
-        passive: true
-      }
-    );
-
+    prev?.addEventListener("click", () => render(index - 1));
+    next?.addEventListener("click", () => render(index + 1));
+    let touch = null;
+    track.addEventListener("touchstart", e => {
+      const p = e.changedTouches[0];
+      touch = {x:p.clientX,y:p.clientY};
+    }, {passive:true});
+    track.addEventListener("touchend", e => {
+      if (!touch) return;
+      const p = e.changedTouches[0], dx = p.clientX-touch.x, dy = p.clientY-touch.y;
+      touch = null;
+      if (Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)*1.3) render(index+(dx<0?1:-1));
+    }, {passive:true});
+    track.addEventListener("touchcancel", () => {touch=null;}, {passive:true});
+    render(0);
   });
-
 
   /* =========================================================
      10. STONE FINDER
