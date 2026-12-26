@@ -45,67 +45,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
   /* =========================================================
-     2. FORCE EAGER IMAGE LOADING
-
-     No lazy loading anywhere.
+     2. LOAD IMAGES WITHOUT DUPLICATE REQUESTS
   ========================================================= */
 
-  const allImages = $$("img");
-
-  allImages.forEach((img) => {
-    img.loading = "eager";
+  $("img").forEach((img) => {
     img.decoding = "async";
-
-    img.removeAttribute("data-src");
-    img.removeAttribute("data-srcset");
-
-    if (img.getAttribute("loading") === "lazy") {
-      img.setAttribute("loading", "eager");
-    }
-
-    img.classList.add("image-ready");
-
-    img.addEventListener(
-      "error",
-      () => {
-        img.classList.add("image-error");
-        img.setAttribute("data-missing", "true");
-      },
-      { once: true }
-    );
+    img.loading = "eager";
+    img.addEventListener("error", () => {
+      img.classList.add("image-error");
+      console.warn("Image could not load:", img.currentSrc || img.src);
+    }, { once: true });
   });
-
-
-  /* =========================================================
-     3. HERO IMAGE PRELOAD
-
-     Video preload is handled by the Hero <video> elements.
-     We do not create additional video requests here.
-  ========================================================= */
-
-  const heroFiles = [
-    "h1.png",
-    "h2.png",
-    "h3.png",
-    "h4.png",
-    "h5.png",
-    "h6.png"
-  ];
-
-  const heroPreload = heroFiles.map((src, index) => {
-    const image = new Image();
-
-    image.decoding = "async";
-
-    if (index === 0) {
-      image.fetchPriority = "high";
-    }
-
-    image.src = src;
-
-    return image;
-  });
-
 
   /* =========================================================
      4. HEADER + MOBILE MENU
@@ -346,7 +296,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       currentVideo.muted = true;
       currentVideo.playsInline = true;
-      currentVideo.preload = "auto";
+      currentVideo.preload = "metadata";
 
       try {
         currentVideo.currentTime = 0;
@@ -370,13 +320,9 @@ document.addEventListener("DOMContentLoaded", () => {
       };
 
 
-      currentVideo.addEventListener(
-        "ended",
-        handleVideoEnd,
-        {
-          once: true
-        }
-      );
+      currentVideo.onended = handleVideoEnd;
+      currentVideo.onerror = () => scheduleHeroImage();
+      currentVideo.onstalled = () => scheduleHeroImage();
 
 
       const playPromise =
@@ -2556,131 +2502,8 @@ Message: ${message}`;
 
 
   /* =========================================================
-     27. REMOVE OLD LAZY-LOADER ARTIFACTS
-
-     If old HTML/CSS left lazy attributes,
-     clear them here.
+     27. Markup owns image requests; do not preload copies.
   ========================================================= */
-
-  $$(
-    '[loading="lazy"], [data-src], [data-srcset]'
-  ).forEach(
-    (element) => {
-
-      if (
-        element.tagName ===
-        "IMG"
-      ) {
-
-        element.loading =
-          "eager";
-
-
-        element.removeAttribute(
-          "data-src"
-        );
-
-
-        element.removeAttribute(
-          "data-srcset"
-        );
-
-      }
-
-    }
-  );
-
-
-  /* =========================================================
-     28. INITIAL IMAGE REQUEST
-
-     Existing images only.
-     Hero videos are NOT requested again here.
-  ========================================================= */
-
-  const knownImages = [
-
-    "logo.png",
-
-
-    "h1.png",
-    "h2.png",
-    "h3.png",
-    "h4.png",
-    "h5.png",
-    "h6.png",
-
-
-    "owner.jpeg",
-    "about.jpeg",
-
-
-    "maj.jpeg",
-    "fis.jpeg",
-    "pea.jpeg",
-    "pbl.jpeg",
-    "asi.jpeg",
-
-
-    "par.jpeg",
-    "tig.jpeg",
-    "mat.jpeg",
-    "bag.jpeg",
-    "him.jpeg",
-
-
-    "pwh.jpeg",
-    "ice.jpeg",
-    "bij.jpeg",
-    "mark.jpeg",
-    "mar.jpeg",
-
-
-    "jam.jpeg",
-    "chi.jpeg",
-    "app.jpeg",
-    "coi.jpeg",
-    "raj.jpeg",
-
-
-    "pp.jpg",
-
-
-    "project1.jpeg",
-    "project2.jpeg",
-    "project3.jpeg",
-    "project4.jpeg"
-
-  ];
-
-
-  knownImages.forEach(
-    (src, index) => {
-
-      const img =
-        new Image();
-
-
-      img.decoding =
-        "async";
-
-
-      if (
-        index < 6
-      ) {
-
-        img.fetchPriority =
-          "high";
-
-      }
-
-
-      img.src =
-        src;
-
-    }
-  );
-
 
   /* =========================================================
      29. CONSOLE
